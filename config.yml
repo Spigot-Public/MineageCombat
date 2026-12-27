@@ -1,0 +1,71 @@
+######################
+#
+#   SETTINGS
+#
+######################
+
+Tag-Duration:
+  Delay: 30
+
+Player-Effect:
+  Enabled: true
+
+Container-Access:
+  Enabled: true
+
+Enderpearls:
+  Enabled: true
+
+Flying:
+  Enabled: true
+
+Blacklisted-Worlds:
+  - 'Test'
+
+Blacklisted-commands:
+  - '*'
+
+Whitelisted-Commands:
+  - 'jellylegs'
+  - 'bottles'
+  - 'nightvision'
+  - 'potion'
+  - 'cpc'
+  - 'feed'
+  - 'ping'
+  - 'ptime'
+  - 'msgtoggle'
+  - 'ignore'
+  - 'tptoggle'
+  - 'helpop'
+  - 'near'
+
+######################
+#
+#   MESSAGES
+#
+######################
+
+messages:
+  Prefix: "&8[&3Mineage&6Combat&8]"
+  NoPermissions: "&cInsufficient Permission"
+  IncorrectUsage: "&cUSAGE: %usage%"
+  Tag: "&8[&4PvP&8] &cYou have engaged in combat with %mineagecombat_opponent%"
+  Untag: "&8[&4PvP&8] &aYou are no longer in combat"
+  Containers: "&8[&4PvP&8] &cYou cannot access containers in combat"
+  Enderpearls: "&8[&4PvP&8] &cEnderpearls are disabled in combat"
+  Flying: "&8[&4PvP&8] &cFlying is disabled in combat"
+  Teleport: "&8[&4PvP&8] &cTeleporting is disabled in combat"
+  Command: "&8[&4PvP&8] &c%command% is disabled in combat"
+  Logged: "&8[&4PvP&8] &c%player% has logged out in combat"
+  Killed: "&8[&4PvP&8] &c%mineagecombat_victim% was slain by %mineagecombat_attacker%"
+  Reload-Success: "&fConfig Reloaded"
+  Reload-Failed: "&cReload Failed"
+
+######################
+#
+#   PERMISSIONS
+#
+######################
+# /MineageCombat Reload - Reloads the config
+# Permission: mineage.admin
