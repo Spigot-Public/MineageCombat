@@ -50,11 +50,22 @@ Edit [config.yml](config.yml) in the MineageCombat plugin folder. The settings b
 | `Tag-Duration.Delay` | `30` | Combat duration in elapsed seconds. A change applies on the next qualifying hit. |
 | `Player-Effect.Enabled` | `true` | Plays flames and an explosion sound once on a penalized logout, with no block damage. |
 | `Container-Access.Enabled` | `true` | Allows containers and crafting. Set to `false` to close open containers and block access during combat. |
-| `Enderpearls.Enabled` | `true` | Allows pearl throws and travel. Throwing a pearl never refreshes combat. |
+| `Enderpearl-Use.Enabled` | `true` | Allows players to throw ender pearls and teleport with them during combat. Set to `false` to block both actions. Pearl use never resets the combat timer. |
 | `Flying.Enabled` | `true` | **True disables flight during combat.** Set to `false` to leave flight unchanged. |
 | `Blacklisted-Worlds` | `Test` | Prevents new tags in the listed worlds. World names are case sensitive. |
 | `Blacklisted-commands` | `*` | Blocks all commands while tagged, subject to the whitelist. |
 | `Whitelisted-Commands` | 13 commands | Allows listed commands and their registered aliases through the filter. Each command still checks its own permissions. |
+
+### Ender pearl use
+
+```yaml
+Enderpearl-Use:
+  Enabled: true
+```
+
+When disabled, a blocked throw leaves the pearl in the player's inventory and shows `messages.Enderpearls`. If a player throws a pearl before entering combat, the setting also applies when it lands. Other teleport restrictions still apply when pearl use is enabled.
+
+If you are upgrading from the earlier 1.0.0 build, replace the JAR and restart before using the new setting. Existing configs with `Enderpearls.Enabled` still work. Use only one of the two setting names and leave `messages.Enderpearls` unchanged.
 
 ## Placeholders
 

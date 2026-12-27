@@ -13,7 +13,7 @@ Player-Effect:
 Container-Access:
   Enabled: true
 
-Enderpearls:
+Enderpearl-Use:
   Enabled: true
 
 Flying:
