@@ -5,7 +5,7 @@
 ######################
 
 Tag-Duration:
-  Delay: 30
+  Delay: 60
 
 Force-Field:
   Enabled: true
@@ -57,6 +57,7 @@ messages:
   IncorrectUsage: "&cUSAGE: %usage%"
   Tag: "&8[&4PvP&8] &cYou have engaged in combat with %mineagecombat_opponent%"
   Untag: "&8[&4PvP&8] &aYou are no longer in combat"
+  Safezone: "&8[&4PvP&8] &cYour enderpearl tried landing in a safezone"
   Containers: "&8[&4PvP&8] &cYou cannot access containers in combat"
   Enderpearls: "&8[&4PvP&8] &cEnderpearls are disabled in combat"
   Flying: "&8[&4PvP&8] &cFlying is disabled in combat"

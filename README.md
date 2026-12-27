@@ -55,7 +55,7 @@ Edit [config.yml](config.yml) in the MineageCombat plugin folder. The settings b
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `Tag-Duration.Delay` | `30` | Combat duration in elapsed seconds. A change applies on the next qualifying hit. |
+| `Tag-Duration.Delay` | `60` | Combat duration in elapsed seconds. A change applies on the next qualifying hit. |
 | `Force-Field.Enabled` | `true` | Shows the wall to tagged players near a no-PvP boundary. |
 | `Force-Field.Radius` | `10` | Distance in blocks to check in each horizontal direction. Accepts whole numbers from 1 to 32. |
 | `Force-Field.Material` | `CYAN_WOOL` | Block shown over air and supported plants on the protected side of the boundary. |
@@ -66,6 +66,14 @@ Edit [config.yml](config.yml) in the MineageCombat plugin folder. The settings b
 | `Blacklisted-Worlds` | `Test` | Prevents new tags in the listed worlds. World names are case sensitive. |
 | `Blacklisted-commands` | `*` | Blocks all commands while tagged, subject to the whitelist. |
 | `Whitelisted-Commands` | 13 commands | Allows listed commands and their registered aliases through the filter. Each command still checks its own permissions. |
+
+### Container access
+
+With `Container-Access.Enabled` set to `true` (the default), tagged players can open containers wherever the server allows it. Factions and WorldGuard still enforce their own permissions and messages.
+
+Set it to `false` to block container access throughout combat, even when SafeZone permits it. A blocked attempt sends `messages.Containers` once. Set the message to `""` to keep the denial silent. Starting combat or reloading with access disabled closes any open container.
+
+This includes chests, ender chests, crafting tables, anvils, furnaces, brewing stands, enchanting tables, hoppers, droppers, dispensers, beacons, jukeboxes, storage minecarts, horse inventories, villager trading and Bukkit inventory menus. Players can still organize their own items and retrieve ingredients from their personal crafting grid. Normal access returns when the tag expires.
 
 ### Force field
 
@@ -97,9 +105,9 @@ Enderpearl-Use:
 
 With pearl use enabled, MineageCombat checks the player's combat tag and the destination when the pearl lands, even if the player threw it before being tagged. If WorldGuard or Factions denies PvP there, the player stays in place and takes no pearl damage. The throw has already used one pearl. A build restriction alone does not trigger this check. Other plugins can still block travel under their own rules.
 
-With pearl use disabled, a blocked throw leaves the pearl in the player's inventory. Both denials use `messages.Enderpearls`. Set it to `""` to silence the message.
+A blocked landing in a WorldGuard or Factions no-PvP area uses `messages.Safezone`. With pearl use disabled, a blocked throw leaves the pearl in the player's inventory and uses `messages.Enderpearls`. Set either message to `""` to silence it.
 
-If you are upgrading from the earlier 1.0.0 build, replace the JAR and restart before using the new setting. Existing configs with `Enderpearls.Enabled` still work. Use only one of the two setting names and leave `messages.Enderpearls` unchanged.
+If an older config has no `messages.Safezone` entry, protected landings use `messages.Enderpearls`. To customize them separately, add `Safezone` under `messages` as shown in [config.yml](config.yml). The legacy `Enderpearls.Enabled` setting still works if `Enderpearl-Use.Enabled` is absent.
 
 ## Placeholders
 
