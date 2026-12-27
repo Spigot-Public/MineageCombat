@@ -31,7 +31,7 @@ MineageCombat tags both players in a PvP fight. A player who disconnects during 
 3. Start the server. On first load the plugin creates `plugins/MineageCombat/config.yml`. Existing files are preserved.
 4. To test tagging, use two non-operator players in Survival in a world where PvP is allowed.
 
-**Upgrading from an older build** — Stop the server and move the previous JAR, including any copy named `MineageCombat.jar`, out of `plugins/`. Install the new JAR and restart. Keep the `plugins/MineageCombat/` folder. The respawn fix requires no config changes.
+**Upgrading from an older build** — Stop the server and move the previous JAR, including any copy named `MineageCombat.jar`, out of `plugins/`. Install the new JAR and restart. Keep the `plugins/MineageCombat/` folder. The force field and respawn fixes require no config changes.
 
 ### Returning after a combat logout
 
@@ -58,7 +58,7 @@ Edit [config.yml](config.yml) in the MineageCombat plugin folder. The settings b
 | `Tag-Duration.Delay` | `30` | Combat duration in elapsed seconds. A change applies on the next qualifying hit. |
 | `Force-Field.Enabled` | `true` | Shows the wall to tagged players near a no-PvP boundary. |
 | `Force-Field.Radius` | `10` | Distance in blocks to check in each horizontal direction. Accepts whole numbers from 1 to 32. |
-| `Force-Field.Material` | `CYAN_WOOL` | Block shown in empty spaces on the protected side of the boundary. |
+| `Force-Field.Material` | `CYAN_WOOL` | Block shown over air and supported plants on the protected side of the boundary. |
 | `Player-Effect.Enabled` | `true` | Plays flames and an explosion sound once on a penalized logout, with no block damage. |
 | `Container-Access.Enabled` | `true` | Allows containers and crafting. Set to `false` to close open containers and block access during combat. |
 | `Enderpearl-Use.Enabled` | `true` | Allows pearls during combat subject to the destination check below. Set to `false` to block throws and landings. Pearl use never resets the timer. |
@@ -78,7 +78,11 @@ Force-Field:
   Material: 'CYAN_WOOL'
 ```
 
-At radius 10, MineageCombat checks 10 blocks in each horizontal direction at the player's feet. It shows the wall only in air, from 10 blocks below the player to 9 above. Existing terrain, liquids and blocks placed during combat are preserved. The wall tracks movement and checks for changes to region rules every 40 ticks.
+At radius 10, MineageCombat checks 10 blocks in each horizontal direction at the player's feet. The wall extends from 10 blocks below the player to 9 above. It follows the player and checks for changes to region rules every 40 ticks.
+
+The wall covers air, grass, ferns, flowers, dead bushes, all six sapling types, small red and brown mushrooms, and sugar cane. It covers both halves of tall grass, large ferns and tall flowers. Solid blocks, liquids, crops, cacti, vines, lily pads, cobwebs, leaves and flower pots stay visible. Plants in front of the wall also stay visible.
+
+Clicking the wall cannot break a covered plant or place a block against it. When the wall disappears, the player sees the current terrain, including any changes made during combat.
 
 The wall uses client-side blocks. A normal client treats wool as solid. MineageCombat does not teleport players back if they cross the wall. Disabling the display leaves the pearl restrictions in place.
 
