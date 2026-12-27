@@ -1,15 +1,15 @@
 # MineageCombat
 
-MineageCombat tags both players in a PvP fight. A player who disconnects before their timer expires dies once, with the server's normal inventory and XP rules.
+MineageCombat tags both players in a PvP fight. A player who disconnects during combat dies once and automatically respawns on rejoining. The server’s normal inventory and XP rules still apply.
 
 **Version 1.0.0** · **DebuffPvP** · Minecraft 1.8.8 · Java 8
 
-[Download MineageCombat.jar](https://github.com/Spigot-Public/MineageCombat/releases/latest/download/MineageCombat.jar) · [Release notes](https://github.com/Spigot-Public/MineageCombat/releases/latest) · [Default config.yml](config.yml)
+[Download MineageCombat 1.0.0.jar](https://github.com/Spigot-Public/MineageCombat/releases/download/v1.0.0/MineageCombat.1.0.0.jar) · [Release notes](https://github.com/Spigot-Public/MineageCombat/releases/latest) · [Default config.yml](config.yml)
 
 ## Supports
 
 - Spigot 1.8.8, with gameplay tests on PaperSpigot and WineSpigot 1.8.8.
-- No required plugins. The combat API and the optional PlaceholderAPI expansion are included in `MineageCombat.jar`.
+- No required plugins. The combat API and the optional PlaceholderAPI expansion are included in the plugin JAR.
 - Optional support for WorldGuard, Factions, FactionsUUID, compatible SaberFactions builds, Towny, EssentialsX, EssentialsXSpawn and PlaceholderAPI.
 
 ## Features
@@ -17,6 +17,7 @@ MineageCombat tags both players in a PvP fight. A player who disconnects before 
 - **Individual combat timers.** Each qualifying hit starts or refreshes a separate timer for each eligible player. A refresh does not repeat the entry message. If a player dies, the surviving player's timer keeps running.
 - **PvP detection.** Player melee hits, projectiles, harmful splash potions and fishing rod hooks can start combat. A valid fishing hook counts even when it deals no damage. Cancelled hits, ordinary zero-damage attacks, mob damage, self-hits and beneficial potions do not start combat.
 - **Combat logging.** A quit or completed kick during combat triggers one death. Cancelled kicks and orderly server shutdowns do not trigger a penalty. The plugin respects `keepInventory` and spawns no NPC.
+- **Automatic respawn after combat logout.** A returning player respawns once at the server's configured destination, even across a server restart. No click is needed. Ordinary deaths follow the server's existing respawn rules.
 - **Force field.** Tagged players see a wall of cyan wool along nearby no-PvP boundaries. Each player sees their own wall. It disappears when they leave the area or their timer expires.
 - **Movement restrictions.** Combat blocks teleports and portals, including pending spawn teleports. Even when pearls are enabled, tagged players cannot pearl into an area where WorldGuard or Factions denies PvP. Entering a protected area on foot does not clear a tag.
 - **Flight protection.** If combat forces a flying player to land, that descent is protected even if the timer expires before landing. Later falls follow normal server rules.
@@ -26,11 +27,17 @@ MineageCombat tags both players in a PvP fight. A player who disconnects before 
 ## Installation
 
 1. Stop the server. If CombatTagPlus is installed, move its JAR outside `plugins/`. MineageCombat disables itself when CombatTagPlus is active to prevent duplicate logout penalties.
-2. Download [MineageCombat.jar](https://github.com/Spigot-Public/MineageCombat/releases/latest/download/MineageCombat.jar) and place it in `plugins/`. This is the only MineageCombat file you need to install.
+2. Download [MineageCombat 1.0.0.jar](https://github.com/Spigot-Public/MineageCombat/releases/download/v1.0.0/MineageCombat.1.0.0.jar) and put it in `plugins/`. GitHub saves it as `MineageCombat.1.0.0.jar`. Keep only one copy of MineageCombat in that folder.
 3. Start the server. On first load the plugin creates `plugins/MineageCombat/config.yml`. Existing files are preserved.
 4. To test tagging, use two non-operator players in Survival in a world where PvP is allowed.
 
-When updating the JAR, stop the server, replace the old JAR and start the server again. Use the reload command for config changes.
+**Upgrading from an older build** — Stop the server and move the previous JAR, including any copy named `MineageCombat.jar`, out of `plugins/`. Install the new JAR and restart. Keep the `plugins/MineageCombat/` folder. The respawn fix requires no config changes.
+
+### Returning after a combat logout
+
+MineageCombat uses the server's normal respawn process, so EssentialsSpawn can choose the destination, including a spawn in another world. Rejoining does not repeat the death penalty, drop items again or award extra XP. Hardcore servers retain their own death rules.
+
+Each confirmed combat logout death creates an empty `<uuid>.pending` file under `plugins/MineageCombat/pending-respawns/`. It survives a restart and clears when the player returns alive. A player who was already dead on an older build may need to click **Respawn** once because that build saved no pending record.
 
 ## Commands and permissions
 
@@ -132,14 +139,14 @@ WorldGuard and Factions checks activate automatically when installed. If either 
 | Factions with MassiveCore | Reads the territory PvP flag. SafeZones with PvP disabled are protected. PvP-enabled claims remain valid destinations regardless of ownership. |
 | FactionsUUID and compatible SaberFactions builds | Uses the territory PvP rule, with SafeZone detection on older APIs. Tested on FactionsUUID 1.6.9.5-U0.1.14. SaberFactions has only been checked against source. |
 | Towny | Checks world and plot PvP rules for tagging and the wall. Towny does not control the combat pearl check. Tested with 0.93.1.0a. |
-| EssentialsX and EssentialsXSpawn | Pending spawn teleports respect combat restrictions. The configured respawn provider handles the player's spawn after death. Tested with 2.21.1. |
+| EssentialsX and EssentialsXSpawn | Pending spawn teleports respect combat restrictions. The configured respawn provider handles the player's spawn after death. Tested with 2.21.1 and 2.21.2. |
 | PlaceholderAPI | Registers the bundled expansion automatically and preserves it through `/papi reload`. Tested with 2.11.5 and 2.12.3. |
 
 If an installed provider cannot verify PvP, MineageCombat logs the problem and skips the affected tag or refresh. A failed WorldGuard or Factions check also blocks the tagged player’s pearl landing.
 
 ## Developer API
 
-Compile against `MineageCombat.jar` as a provided or compile-only dependency. Declare `depend: [MineageCombat]` for a required integration, or `softdepend: [MineageCombat]` and check availability before loading an optional integration. Obtain `net.mineage.combat.api.CombatApi` through Bukkit's ServicesManager. The server needs no separate API JAR.
+Compile against the downloaded MineageCombat JAR as a provided or compile-only dependency. Declare `depend: [MineageCombat]` for a required integration, or `softdepend: [MineageCombat]` and check availability before loading an optional integration. Obtain `net.mineage.combat.api.CombatApi` through Bukkit's ServicesManager. The server needs no separate API JAR.
 
 | Method | Result |
 | --- | --- |
