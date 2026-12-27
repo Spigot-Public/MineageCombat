@@ -10,14 +10,15 @@ MineageCombat tags both players in a PvP fight. A player who disconnects before 
 
 - Spigot 1.8.8, with gameplay tests on PaperSpigot and WineSpigot 1.8.8.
 - No required plugins. The combat API and the optional PlaceholderAPI expansion are included in `MineageCombat.jar`.
-- Optional support for WorldGuard, Towny, EssentialsX, EssentialsXSpawn and PlaceholderAPI.
+- Optional support for WorldGuard, Factions, FactionsUUID, compatible SaberFactions builds, Towny, EssentialsX, EssentialsXSpawn and PlaceholderAPI.
 
 ## Features
 
-- **Individual combat timers.** Each qualifying hit starts or refreshes a 30-second timer for each eligible player. A refresh does not repeat the entry message. If a player dies, the surviving player's timer keeps running.
+- **Individual combat timers.** Each qualifying hit starts or refreshes a separate timer for each eligible player. A refresh does not repeat the entry message. If a player dies, the surviving player's timer keeps running.
 - **PvP detection.** Player melee hits, projectiles, harmful splash potions and fishing rod hooks can start combat. A valid fishing hook counts even when it deals no damage. Cancelled hits, ordinary zero-damage attacks, mob damage, self-hits and beneficial potions do not start combat.
 - **Combat logging.** A quit or completed kick during combat triggers one death. Cancelled kicks and orderly server shutdowns do not trigger a penalty. The plugin respects `keepInventory` and spawns no NPC.
-- **Movement restrictions.** Combat blocks teleports and portals, including pending spawn teleports. Ender pearl travel has its own setting. Entering a protected area on foot does not clear a tag.
+- **Force field.** Tagged players see a wall of cyan wool along nearby no-PvP boundaries. Each player sees their own wall. It disappears when they leave the area or their timer expires.
+- **Movement restrictions.** Combat blocks teleports and portals, including pending spawn teleports. Even when pearls are enabled, tagged players cannot pearl into an area where WorldGuard or Factions denies PvP. Entering a protected area on foot does not clear a tag.
 - **Flight protection.** If combat forces a flying player to land, that descent is protected even if the timer expires before landing. Later falls follow normal server rules.
 - **Configurable messages.** Customize chat colors, mute individual messages and display a weapon's name and lore in the kill announcement. The plugin remembers the bow used at launch even if the shooter switches items.
 - **Operator bypass.** Operators bypass combat tags, restrictions and penalties. Creative and spectator players do not receive new tags. A regular opponent can still be tagged.
@@ -48,13 +49,33 @@ Edit [config.yml](config.yml) in the MineageCombat plugin folder. The settings b
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `Tag-Duration.Delay` | `30` | Combat duration in elapsed seconds. A change applies on the next qualifying hit. |
+| `Force-Field.Enabled` | `true` | Shows the wall to tagged players near a no-PvP boundary. |
+| `Force-Field.Radius` | `10` | Distance in blocks to check in each horizontal direction. Accepts whole numbers from 1 to 32. |
+| `Force-Field.Material` | `CYAN_WOOL` | Block shown in empty spaces on the protected side of the boundary. |
 | `Player-Effect.Enabled` | `true` | Plays flames and an explosion sound once on a penalized logout, with no block damage. |
 | `Container-Access.Enabled` | `true` | Allows containers and crafting. Set to `false` to close open containers and block access during combat. |
-| `Enderpearl-Use.Enabled` | `true` | Allows players to throw ender pearls and teleport with them during combat. Set to `false` to block both actions. Pearl use never resets the combat timer. |
+| `Enderpearl-Use.Enabled` | `true` | Allows pearls during combat subject to the destination check below. Set to `false` to block throws and landings. Pearl use never resets the timer. |
 | `Flying.Enabled` | `true` | **True disables flight during combat.** Set to `false` to leave flight unchanged. |
 | `Blacklisted-Worlds` | `Test` | Prevents new tags in the listed worlds. World names are case sensitive. |
 | `Blacklisted-commands` | `*` | Blocks all commands while tagged, subject to the whitelist. |
 | `Whitelisted-Commands` | 13 commands | Allows listed commands and their registered aliases through the filter. Each command still checks its own permissions. |
+
+### Force field
+
+New installations have the force field enabled. If you already have a config without this section, the wall stays off until you add these lines at the top level and run `/mineagecombat reload`.
+
+```yaml
+Force-Field:
+  Enabled: true
+  Radius: 10
+  Material: 'CYAN_WOOL'
+```
+
+At radius 10, MineageCombat checks 10 blocks in each horizontal direction at the player's feet. It shows the wall only in air, from 10 blocks below the player to 9 above. Existing terrain, liquids and blocks placed during combat are preserved. The wall tracks movement and checks for changes to region rules every 40 ticks.
+
+The wall uses client-side blocks. A normal client treats wool as solid. MineageCombat does not teleport players back if they cross the wall. Disabling the display leaves the pearl restrictions in place.
+
+Use a 1.8.8 block name or a colored variant such as `RED_STAINED_GLASS`. Wool, stained glass, stained glass panes, stained clay and carpet accept colors without a separate data value.
 
 ### Ender pearl use
 
@@ -63,7 +84,9 @@ Enderpearl-Use:
   Enabled: true
 ```
 
-When disabled, a blocked throw leaves the pearl in the player's inventory and shows `messages.Enderpearls`. If a player throws a pearl before entering combat, the setting also applies when it lands. Other teleport restrictions still apply when pearl use is enabled.
+With pearl use enabled, MineageCombat checks the player's combat tag and the destination when the pearl lands, even if the player threw it before being tagged. If WorldGuard or Factions denies PvP there, the player stays in place and takes no pearl damage. The throw has already used one pearl. A build restriction alone does not trigger this check. Other plugins can still block travel under their own rules.
+
+With pearl use disabled, a blocked throw leaves the pearl in the player's inventory. Both denials use `messages.Enderpearls`. Set it to `""` to silence the message.
 
 If you are upgrading from the earlier 1.0.0 build, replace the JAR and restart before using the new setting. Existing configs with `Enderpearls.Enabled` still work. Use only one of the two setting names and leave `messages.Enderpearls` unchanged.
 
@@ -101,14 +124,18 @@ The hover tooltip is part of MineageCombat's kill message. PlaceholderAPI suppli
 
 ## Optional integrations
 
+WorldGuard and Factions checks activate automatically when installed. If either plugin denies PvP at either participant's location, the hit cannot start or refresh combat. An existing timer continues to run. These checks also determine where a tagged player sees the wall and can land a pearl.
+
 | Plugin | Behavior |
 | --- | --- |
 | WorldGuard | Checks PvP at both players' locations using the 6.x region API. Tested with [WorldGuard 1.0.0](https://github.com/Spigot-Public/WorldGuard). |
-| Towny | Checks world and claimed plot PvP rules through the classic Towny API. Tested with 0.93.1.0a. |
+| Factions with MassiveCore | Reads the territory PvP flag. SafeZones with PvP disabled are protected. PvP-enabled claims remain valid destinations regardless of ownership. |
+| FactionsUUID and compatible SaberFactions builds | Uses the territory PvP rule, with SafeZone detection on older APIs. Tested on FactionsUUID 1.6.9.5-U0.1.14. SaberFactions has only been checked against source. |
+| Towny | Checks world and plot PvP rules for tagging and the wall. Towny does not control the combat pearl check. Tested with 0.93.1.0a. |
 | EssentialsX and EssentialsXSpawn | Pending spawn teleports respect combat restrictions. The configured respawn provider handles the player's spawn after death. Tested with 2.21.1. |
 | PlaceholderAPI | Registers the bundled expansion automatically and preserves it through `/papi reload`. Tested with 2.11.5 and 2.12.3. |
 
-If an installed region provider cannot verify PvP, MineageCombat skips the affected new tags and logs the problem. If the region hook fails to initialize, new tagging pauses until the hook works.
+If an installed provider cannot verify PvP, MineageCombat logs the problem and skips the affected tag or refresh. A failed WorldGuard or Factions check also blocks the tagged player’s pearl landing.
 
 ## Developer API
 
